@@ -1,6 +1,6 @@
-package caller;
+package winterv2.caller;
 
-import core.AppConfig;
+import winterv2.core.AppConfig;
 
 import java.net.http.HttpClient;
 import java.util.Properties;
@@ -33,13 +33,18 @@ public class Main {
                     continue;
                 }
 
-                if("/system".equalsIgnoreCase(input)) {
+                if ("/system".equalsIgnoreCase(input)) {
                     input = scan.nextLine();
                     chat.POST("system", input, props.getProperty("apiKey"), props.getProperty("uri"));
                     continue;
                 }
 
-                if("/help".equalsIgnoreCase(input)) {
+                if ("/usage".equalsIgnoreCase(input)) {
+                    System.out.println("Usage: " + chat.usage);
+                    continue;
+                }
+
+                if ("/help".equalsIgnoreCase(input)) {
                     System.out.println("/exit: to exit the assistant.");
                     System.out.println("/clear: to clear the conversation history so far.");
                     System.out.println("/history: to print the current history of conversation");

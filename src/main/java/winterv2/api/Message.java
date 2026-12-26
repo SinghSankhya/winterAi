@@ -1,4 +1,4 @@
-package api;
+package winterv2.api;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 

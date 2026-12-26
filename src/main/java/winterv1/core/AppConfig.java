@@ -1,4 +1,4 @@
-package core;
+package winterv1.core;
 
 import java.io.InputStream;
 import java.io.InputStreamReader;

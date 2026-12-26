@@ -1,7 +1,8 @@
-package caller;
+package winterv1.caller;
 
-import api.ChatCompletionResponse;
-import api.Messages;
+import winterv1.api.ChatCompletionResponse;
+import winterv1.api.Message;
+import winterv1.api.Messages;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import java.net.URI;
@@ -40,7 +41,7 @@ public class HistoricalChat {
             throw new RuntimeException("API call failed: ");
         }
         ChatCompletionResponse chatCompletionResponse = mapper.readValue(response.body(), ChatCompletionResponse.class);
-        api.Message msg = chatCompletionResponse.getChoices().getFirst().getMessage();
+        Message msg = chatCompletionResponse.getChoices().getFirst().getMessage();
         messages.updateMessages(msg);
 
         System.out.println(messages.getMessages().getLast());
