@@ -36,7 +36,7 @@ public class Main {
 
                 if ("/system".equalsIgnoreCase(input)) {
                     input = scan.nextLine();
-                    chat.POST("system", input, props.getProperty("apiKey"), props.getProperty("uri"));
+                    chat.addSystemMessage(input);
                     continue;
                 }
 

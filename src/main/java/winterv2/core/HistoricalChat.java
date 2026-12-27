@@ -50,4 +50,8 @@ public class HistoricalChat {
 
         System.out.println(messages.getMessages().getLast());
     }
+
+    public void addSystemMessage(String content) {
+        messages.addMessage("system", content);
+    }
 }
