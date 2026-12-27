@@ -37,16 +37,16 @@ public class HistoricalChat {
                 .build();
 
         response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
-        if(response.statusCode() < 200 || response.statusCode() >= 400) {
+        if (response.statusCode() < 200 || response.statusCode() >= 400) {
             System.out.println("the call failed with error status code: " + response.statusCode());
-            System.out.println("The error body: "+ response.body());
+            System.out.println("The error body: " + response.body());
             messages.getMessages().removeLast();//Removing the last one since the call has failed.
             throw new RuntimeException("API call failed: ");
         }
         ChatCompletionResponse chatCompletionResponse = mapper.readValue(response.body(), ChatCompletionResponse.class);
         usage = chatCompletionResponse.getUsage();
         Message msg = chatCompletionResponse.getChoices().getFirst().getMessage();
-        messages.addMessage(msg);
+        messages.addAssistantMessage(msg.getContent());
 
         System.out.println(messages.getMessages().getLast());
     }

@@ -50,6 +50,7 @@ public class Main {
                     System.out.println("/clear: to clear the conversation history so far.");
                     System.out.println("/history: to print the current history of conversation");
                     System.out.println("/system: Configure assistant behaviour");
+                    System.out.println("/usage: Get the current token usage.");
                     System.out.println("/help: to print this message");
                     continue;
                 }

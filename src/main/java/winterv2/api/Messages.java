@@ -35,11 +35,7 @@ public class Messages {
 
     public void addMessage(String role, String content) {
         Message msg = new Message();
-        if (role.equalsIgnoreCase("system")) {
-            msg.setRole(role);
-            msg.setContent(content);
-            messages.addFirst(msg);
-        } else {
+        if (!role.equalsIgnoreCase("system")) {
             //hardcoded 2 turns
             int totalLen = messages.size();
             int i = 0;
@@ -55,16 +51,16 @@ public class Messages {
                     messages.remove(i++);
                 }
             }
-
-            msg.setRole(role);
-            msg.setContent(content);
-            messages.addFirst(msg);
         }
+
+        msg.setRole(role);
+        msg.setContent(content);
+        messages.addFirst(msg);
 
     }
 
-    public void addMessage(Message message) {
-        addMessage(message.role, message.content);
+    public void addAssistantMessage(String content) {
+        messages.add(new Message("assistant", content));
     }
 
     public void clearMessages() {
