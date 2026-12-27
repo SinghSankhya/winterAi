@@ -1,8 +1,13 @@
 package winterv2.api;
 
+import lombok.Getter;
+import lombok.Setter;
+
 import java.util.ArrayList;
 import java.util.List;
 
+@Getter
+@Setter
 public class Messages {
 
     private String model;
@@ -21,34 +26,45 @@ public class Messages {
         messages.add(msg);
     }
 
-    public void setModel(String m) {
-        model = m;
-    }
-
-    public void setMessages(String role, String content){
-        if(messages == null) {
+    public void setMessages(String role, String content) {
+        if (messages == null) {
             messages = new ArrayList<>();
         }
-        updateMessages(role, content);
+        addMessage(role, content);
     }
 
-    public void updateMessages(String role, String content) {
+    public void addMessage(String role, String content) {
         Message msg = new Message();
-        msg.setRole(role);
-        msg.setContent(content);
-        messages.add(msg);
+        if (role.equalsIgnoreCase("system")) {
+            msg.setRole(role);
+            msg.setContent(content);
+            messages.addFirst(msg);
+        } else {
+            //hardcoded 2 turns
+            int totalLen = messages.size();
+            int i = 0;
+            for (; i < totalLen; i++) {
+                if (messages.get(i).role.equalsIgnoreCase("user")) {
+                    break;
+                }
+            }
+
+            int extraLen = (totalLen - i - 1) - 4;
+            if (extraLen > 0) {
+                for (int j = 0; j < extraLen; j++) {
+                    messages.remove(i++);
+                }
+            }
+
+            msg.setRole(role);
+            msg.setContent(content);
+            messages.addFirst(msg);
+        }
+
     }
 
-    public void updateMessages(Message message) {
-        messages.add(message);
-    }
-
-    public String getModel() {
-        return model;
-    }
-
-    public List<Message> getMessages() {
-        return messages;
+    public void addMessage(Message message) {
+        addMessage(message.role, message.content);
     }
 
     public void clearMessages() {
@@ -56,11 +72,9 @@ public class Messages {
     }
 
     public String toString() {
-        StringBuilder sb = new StringBuilder();
-         sb.append("Model:").append(model).append("\n");
-         sb.append("Messages:").append(messages);
 
-         return sb.toString();
+        return "Model:" + model + "\n" +
+                "Messages:" + messages;
     }
 }
 

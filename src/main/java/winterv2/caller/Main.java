@@ -1,6 +1,7 @@
 package winterv2.caller;
 
 import winterv2.core.AppConfig;
+import winterv2.core.HistoricalChat;
 
 import java.net.http.HttpClient;
 import java.util.Properties;
@@ -16,7 +17,7 @@ public class Main {
 
             Scanner scan = new Scanner(System.in);
             HistoricalChat chat = new HistoricalChat(props.getProperty("model"), httpClient);
-            chat.messages.updateMessages("system", "You are a sarcastic AI assistant. " + "Keep every response under 30 words");
+            chat.messages.addMessage("system", "You are a sarcastic AI assistant. " + "Keep every response under 30 words");
             while (scan.hasNextLine()) {
                 String input = scan.nextLine();
                 if ("/exit".equalsIgnoreCase(input)) {

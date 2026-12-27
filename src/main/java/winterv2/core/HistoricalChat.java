@@ -1,4 +1,4 @@
-package winterv2.caller;
+package winterv2.core;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import winterv2.api.ChatCompletionResponse;
@@ -12,21 +12,21 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 
 public class HistoricalChat {
-    final Messages messages;
-    final HttpClient httpClient;
+    final public Messages messages;
+    final public HttpClient httpClient;
     final ObjectMapper mapper;
-    Usage usage;
+    public Usage usage;
 
-    HistoricalChat(String model, HttpClient httpClient) {
+    public HistoricalChat(String model, HttpClient httpClient) {
         messages = new Messages();
         messages.setModel(model);
         mapper = new ObjectMapper();
         this.httpClient = httpClient;
     }
 
-    void POST(String role, String content, String token, String url) throws Exception {
+    public void POST(String role, String content, String token, String url) throws Exception {
         HttpResponse<String> response;
-        messages.updateMessages(role, content);
+        messages.addMessage(role, content);
         String postBody = mapper.writeValueAsString(messages);
 
         HttpRequest request = HttpRequest.newBuilder()
@@ -40,12 +40,13 @@ public class HistoricalChat {
         if(response.statusCode() < 200 || response.statusCode() >= 400) {
             System.out.println("the call failed with error status code: " + response.statusCode());
             System.out.println("The error body: "+ response.body());
+            messages.getMessages().removeLast();//Removing the last one since the call has failed.
             throw new RuntimeException("API call failed: ");
         }
         ChatCompletionResponse chatCompletionResponse = mapper.readValue(response.body(), ChatCompletionResponse.class);
         usage = chatCompletionResponse.getUsage();
         Message msg = chatCompletionResponse.getChoices().getFirst().getMessage();
-        messages.updateMessages(msg);
+        messages.addMessage(msg);
 
         System.out.println(messages.getMessages().getLast());
     }
