@@ -52,6 +52,6 @@ public class HistoricalChat {
     }
 
     public void addSystemMessage(String content) {
-        messages.addMessage("system", content);
+        messages.addSystemMessage(content);
     }
 }

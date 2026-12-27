@@ -55,8 +55,12 @@ public class Messages {
 
         msg.setRole(role);
         msg.setContent(content);
-        messages.addFirst(msg);
+        messages.add(msg);
 
+    }
+
+    public void addSystemMessage(String content) {
+        messages.addFirst(new Message("system", content));
     }
 
     public void addAssistantMessage(String content) {
