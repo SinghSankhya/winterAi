@@ -45,10 +45,10 @@ public class Messages {
                 }
             }
 
-            int extraLen = (totalLen - i - 1) - 4;
+            int extraLen = (totalLen - i) - 4;
             if (extraLen > 0) {
                 for (int j = 0; j < extraLen; j++) {
-                    messages.remove(i++);
+                    messages.remove(i);
                 }
             }
         }
