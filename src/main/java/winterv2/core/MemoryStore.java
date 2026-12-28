@@ -34,7 +34,7 @@ public class MemoryStore {
     }
 
     public boolean ifFileExists(String name) {
-        return Files.exists(Paths.get(name));
+        return !Files.exists(Paths.get(name));
     }
 
     public boolean deleteFile(String name) throws IOException {

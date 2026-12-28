@@ -1,7 +1,11 @@
 package winterv2.api;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import lombok.Getter;
+import lombok.Setter;
 
+@Getter
+@Setter
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class Message {
     String role;
@@ -13,22 +17,6 @@ public class Message {
     public Message(String r, String c) {
         role = r;
         content = c;
-    }
-
-    public void setRole(String role) {
-        this.role = role;
-    }
-
-    public void setContent(String content) {
-        this.content = content;
-    }
-
-    public String getContent() {
-        return content;
-    }
-
-    public String getRole() {
-        return role;
     }
 
     public String toString(){

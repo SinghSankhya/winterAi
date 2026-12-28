@@ -2,18 +2,15 @@ package winterv2.core;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.Getter;
-import winterv2.api.ChatCompletionResponse;
-import winterv2.api.Message;
-import winterv2.api.Messages;
-import winterv2.api.Usage;
+import winterv2.api.*;
 
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 
 @Getter
 public class HistoricalChat {
@@ -35,6 +32,7 @@ public class HistoricalChat {
     public void POST(String role, String content, String token, String url) throws Exception {
         HttpResponse<String> response;
         messages.addMessage(role, content);
+        messages.addMessage("user", content);
         String postBody = mapper.writeValueAsString(messages);
 
         HttpRequest request = HttpRequest.newBuilder()
@@ -49,14 +47,17 @@ public class HistoricalChat {
             System.out.println("the call failed with error status code: " + response.statusCode());
             System.out.println("The error body: " + response.body());
             messages.getMessages().removeLast();//Removing the last one since the call has failed.
+            messages.removeLastConversation("user");
             throw new RuntimeException("API call failed: ");
         }
         ChatCompletionResponse chatCompletionResponse = mapper.readValue(response.body(), ChatCompletionResponse.class);
         usage = chatCompletionResponse.getUsage();
         Message msg = chatCompletionResponse.getChoices().getFirst().getMessage();
         messages.addAssistantMessage(msg.getContent());
+        messages.addAssistantConversation(msg.getContent());
 
-        persistConversation();
+        persistMessages();
+        persistConversations();
 
         System.out.println(messages.getMessages().getLast());
     }
@@ -74,29 +75,53 @@ public class HistoricalChat {
         unwrittenSystemCounter -= 1;
     }
 
-    private void persistConversation() throws IOException {
+    private void persistConversations() throws IOException {
+        final String path = memoryStore.getFileName();
+        final Map<String, List<MemoryEntry>> conversations = messages.getConversations();
+
+        if (memoryStore.ifFileExists(path)) {
+            memoryStore.createFile(path);
+        }
+
+        if (unwrittenSystemCounter > 0) {
+            List<MemoryEntry> systemMsgs = conversations.get("system");
+            int size = systemMsgs.size() - 1;
+            for (int i = 0; i < unwrittenSystemCounter; i++) {
+                memoryStore.appendToFile(path, mapper.writeValueAsString(systemMsgs.get(size - i)));
+            }
+            unwrittenSystemCounter = 0;
+        }
+
+        final MemoryEntry assistantMsg = conversations.get("assistant").getLast();
+        final MemoryEntry userMsg = conversations.get("user").getLast();
+
+        memoryStore.appendToFile(path, mapper.writeValueAsString(userMsg));
+        memoryStore.appendToFile(path, mapper.writeValueAsString(assistantMsg));
+    }
+
+    private void persistMessages() throws IOException {
         final String path = memoryStore.getFileName();
         final List<Message> msgList = messages.getMessages();
 
         if (unwrittenSystemCounter > 0) {
             for (int i = 0; i < unwrittenSystemCounter; i++) {
-                if (!memoryStore.ifFileExists(path)) {
+                if (memoryStore.ifFileExists(path)) {
                     memoryStore.createFile(path);
                 }
 
-                memoryStore.appendToFile(path, msgList.get(i).toString());
+                memoryStore.appendToFile(path, mapper.writeValueAsString(msgList.get(i)));
             }
             unwrittenSystemCounter = 0;
         }
 
-        String assistantMsg = msgList.getLast().toString();
-        String userMsg = msgList.get(msgList.size() - 2).toString();
+        final Message assistantMsg = msgList.getLast();
+        final Message userMsg = msgList.get(msgList.size() - 2);
 
-        if (!memoryStore.ifFileExists(path)) {
+        if (memoryStore.ifFileExists(path)) {
             memoryStore.createFile(path);
         }
 
-        memoryStore.appendToFile(path, userMsg);
-        memoryStore.appendToFile(path, assistantMsg);
+        memoryStore.appendToFile(path, mapper.writeValueAsString(userMsg));
+        memoryStore.appendToFile(path, mapper.writeValueAsString(assistantMsg));
     }
 }

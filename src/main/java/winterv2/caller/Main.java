@@ -18,6 +18,7 @@ public class Main {
             Scanner scan = new Scanner(System.in);
             HistoricalChat chat = new HistoricalChat(props.getProperty("model"), httpClient);
             chat.messages.addMessage("system", "You are a sarcastic AI assistant. " + "Keep every response under 30 words");
+            chat.messages.addSystemConversation("You are a sarcastic AI assistant. " + "Keep every response under 30 words");
             while (scan.hasNextLine()) {
                 String input = scan.nextLine();
                 if ("/exit".equalsIgnoreCase(input)) {
