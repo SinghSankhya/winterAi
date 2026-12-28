@@ -12,9 +12,11 @@ import java.net.http.HttpResponse;
 import java.util.List;
 import java.util.Map;
 
+import static winterv2.api.Roles.*;
+
 @Getter
 public class HistoricalChat {
-    final public Messages messages;
+    final public ConversationHistory conversationHistory;
     final public HttpClient httpClient;
     final private ObjectMapper mapper;
     public Usage usage;
@@ -22,69 +24,60 @@ public class HistoricalChat {
     private final MemoryStore memoryStore;
 
     public HistoricalChat(String model, HttpClient httpClient) {
-        messages = new Messages();
-        messages.setModel(model);
+        conversationHistory = new ConversationHistory();
+        conversationHistory.setModel(model);
         mapper = new ObjectMapper();
         memoryStore = new MemoryStore();
         this.httpClient = httpClient;
     }
 
     public void POST(String role, String content, String token, String url) throws Exception {
-        HttpResponse<String> response;
-        messages.addMessage(role, content);
-        messages.addMessage("user", content);
-        String postBody = mapper.writeValueAsString(messages);
+        final ChatCompletionRequest chatCompletionRequest = conversationHistory.addUserConversation(content);
+        final String postBody = mapper.writeValueAsString(chatCompletionRequest);
 
-        HttpRequest request = HttpRequest.newBuilder()
+        final HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(url))
                 .POST(HttpRequest.BodyPublishers.ofString(postBody))
                 .header("Content-Type", "application/json")
                 .header("Authorization", token)
                 .build();
 
-        response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+        final HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
         if (response.statusCode() < 200 || response.statusCode() >= 400) {
             System.out.println("the call failed with error status code: " + response.statusCode());
             System.out.println("The error body: " + response.body());
-            messages.getMessages().removeLast();//Removing the last one since the call has failed.
-            messages.removeLastConversation("user");
+            conversationHistory.removeLastConversation(Roles.USER);//Removing the last one since the call has failed.
             throw new RuntimeException("API call failed: ");
         }
         ChatCompletionResponse chatCompletionResponse = mapper.readValue(response.body(), ChatCompletionResponse.class);
         usage = chatCompletionResponse.getUsage();
         Message msg = chatCompletionResponse.getChoices().getFirst().getMessage();
-        messages.addAssistantMessage(msg.getContent());
-        messages.addAssistantConversation(msg.getContent());
+        conversationHistory.addAssistantConversation(msg.getContent());
 
-        persistMessages();
         persistConversations();
 
-        System.out.println(messages.getMessages().getLast());
+        System.out.println(msg);
     }
 
     public void addSystemMessage(String content) {
-        messages.addSystemMessage(content);
+        conversationHistory.addSystemConversation(content);
         incrementUnwrittenSystemCounter();
     }
 
-    public void incrementUnwrittenSystemCounter() {
+    private void incrementUnwrittenSystemCounter() {
         unwrittenSystemCounter += 1;
-    }
-
-    public void decrementUnwrittenSystemCounter() {
-        unwrittenSystemCounter -= 1;
     }
 
     private void persistConversations() throws IOException {
         final String path = memoryStore.getFileName();
-        final Map<String, List<MemoryEntry>> conversations = messages.getConversations();
+        final Map<String, List<MemoryEntry>> conversations = conversationHistory.getConversations();
 
         if (memoryStore.ifFileExists(path)) {
             memoryStore.createFile(path);
         }
 
         if (unwrittenSystemCounter > 0) {
-            List<MemoryEntry> systemMsgs = conversations.get("system");
+            List<MemoryEntry> systemMsgs = conversations.get(SYSTEM);
             int size = systemMsgs.size() - 1;
             for (int i = 0; i < unwrittenSystemCounter; i++) {
                 memoryStore.appendToFile(path, mapper.writeValueAsString(systemMsgs.get(size - i)));
@@ -92,36 +85,11 @@ public class HistoricalChat {
             unwrittenSystemCounter = 0;
         }
 
-        final MemoryEntry assistantMsg = conversations.get("assistant").getLast();
-        final MemoryEntry userMsg = conversations.get("user").getLast();
+        final MemoryEntry assistantMsg = conversations.get(ASSISTANT).getLast();
+        final MemoryEntry userMsg = conversations.get(USER).getLast();
 
         memoryStore.appendToFile(path, mapper.writeValueAsString(userMsg));
         memoryStore.appendToFile(path, mapper.writeValueAsString(assistantMsg));
     }
 
-    private void persistMessages() throws IOException {
-        final String path = memoryStore.getFileName();
-        final List<Message> msgList = messages.getMessages();
-
-        if (unwrittenSystemCounter > 0) {
-            for (int i = 0; i < unwrittenSystemCounter; i++) {
-                if (memoryStore.ifFileExists(path)) {
-                    memoryStore.createFile(path);
-                }
-
-                memoryStore.appendToFile(path, mapper.writeValueAsString(msgList.get(i)));
-            }
-            unwrittenSystemCounter = 0;
-        }
-
-        final Message assistantMsg = msgList.getLast();
-        final Message userMsg = msgList.get(msgList.size() - 2);
-
-        if (memoryStore.ifFileExists(path)) {
-            memoryStore.createFile(path);
-        }
-
-        memoryStore.appendToFile(path, mapper.writeValueAsString(userMsg));
-        memoryStore.appendToFile(path, mapper.writeValueAsString(assistantMsg));
-    }
 }
