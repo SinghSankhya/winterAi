@@ -10,13 +10,13 @@ import java.util.Scanner;
 public class Main {
     static void main(String[] args) throws Exception {
 
-        AppConfig config = AppConfig.load();
-        Properties props = config.getProps();
+        final AppConfig config = AppConfig.load();
+        final Properties props = config.getProps();
 
         try (HttpClient httpClient = HttpClient.newHttpClient()) {
 
-            Scanner scan = new Scanner(System.in);
-            HistoricalChat chat = new HistoricalChat(props.getProperty("model"), httpClient);
+            final Scanner scan = new Scanner(System.in);
+            final HistoricalChat chat = new HistoricalChat(props.getProperty("model"), httpClient);
             chat.addSystemConversation("You are a sarcastic AI assistant. " + "Keep every response under 30 words");
             while (scan.hasNextLine()) {
                 String input = scan.nextLine();
@@ -55,7 +55,7 @@ public class Main {
                     continue;
                 }
 
-                chat.POST("user", input, props.getProperty("apiKey"), props.getProperty("uri"));
+                chat.POST(input, props.getProperty("apiKey"), props.getProperty("uri"));
             }
         }
     }

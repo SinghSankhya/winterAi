@@ -31,7 +31,7 @@ public class HistoricalChat {
         this.httpClient = httpClient;
     }
 
-    public void POST(String role, String content, String token, String url) throws Exception {
+    public void POST(String content, String token, String url) throws Exception {
         final ChatCompletionRequest chatCompletionRequest = conversationHistory.addUserConversation(content);
         final String postBody = mapper.writeValueAsString(chatCompletionRequest);
 
@@ -43,7 +43,7 @@ public class HistoricalChat {
                 .build();
 
         final HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
-        if (response.statusCode() < 200 || response.statusCode() >= 400) {
+        if (response.statusCode() < 200 || response.statusCode() >= 300) {
             System.out.println("the call failed with error status code: " + response.statusCode());
             System.out.println("The error body: " + response.body());
             conversationHistory.removeLastConversation(Roles.USER);//Removing the last one since the call has failed.

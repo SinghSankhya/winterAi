@@ -29,7 +29,11 @@ public class ConversationHistory {
     public ConversationHistory(int inMemoryTurns) {
         initializeConversations();
 
-        this.inMemoryTurns = inMemoryTurns;
+        if (inMemoryTurns < 1) {
+            this.inMemoryTurns = 2;
+        } else {
+            this.inMemoryTurns = inMemoryTurns;
+        }
     }
 
     public void removeLastConversation(String role) {

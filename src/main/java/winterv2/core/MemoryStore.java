@@ -33,10 +33,6 @@ public class MemoryStore {
         Files.writeString(p, content+"\n", StandardOpenOption.CREATE, StandardOpenOption.APPEND);
     }
 
-    public boolean ifFileExists(String name) {
-        return !Files.exists(Paths.get(name));
-    }
-
     public boolean deleteFile(String name) throws IOException {
         return Files.deleteIfExists(Paths.get(name));
     }
