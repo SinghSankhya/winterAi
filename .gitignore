@@ -6,6 +6,8 @@ target/
 
 **/*.properties
 
+**/*.history
+
 ### IntelliJ IDEA ###
 .idea/modules.xml
 .idea/jarRepositories.xml

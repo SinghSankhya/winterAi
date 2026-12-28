@@ -30,7 +30,7 @@ public class MemoryStore {
     public void appendToFile(String path, String content) throws IOException {
         Path p = Paths.get(path);
 
-        Files.writeString(p, content+"\n", StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+        Files.writeString(p, content + "\n", StandardOpenOption.CREATE, StandardOpenOption.APPEND);
     }
 
     public boolean deleteFile(String name) throws IOException {
@@ -39,6 +39,6 @@ public class MemoryStore {
 
     public String getFileName() {
         LocalDate date = LocalDate.now();
-        return "WinterAi_History_" + date;
+        return "WinterAi_History_" + date + ".history";
     }
 }
