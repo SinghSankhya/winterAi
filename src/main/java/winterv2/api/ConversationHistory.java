@@ -21,12 +21,14 @@ public class ConversationHistory {
     private long sequenceId = 0;
 
     public ConversationHistory() {
-        conversations = new HashMap<>();
+        initializeConversations();
+
         inMemoryTurns = 2;
     }
 
     public ConversationHistory(int inMemoryTurns) {
-        conversations = new HashMap<>();
+        initializeConversations();
+
         this.inMemoryTurns = inMemoryTurns;
     }
 
@@ -36,11 +38,9 @@ public class ConversationHistory {
 
     public ChatCompletionRequest addUserConversation(String content) {
 
-        if (conversations.get(USER) != null) {
-            List<MemoryEntry> memoryEntries = conversations.get(USER);
-            if (memoryEntries.size() > inMemoryTurns) {
-                cleanupConversation();
-            }
+        List<MemoryEntry> memoryEntries = conversations.get(USER);
+        if (memoryEntries.size() > inMemoryTurns) {
+            cleanupConversation();
         }
 
         addConversation(USER, content);
@@ -57,12 +57,19 @@ public class ConversationHistory {
     }
 
     public void clearConversations() {
-        conversations.clear();
+        initializeConversations();
+    }
+
+    private void initializeConversations() {
+        conversations = new HashMap<>();
+        conversations.put(USER, new ArrayList<>());
+        conversations.put(ASSISTANT, new ArrayList<>());
+        conversations.put(SYSTEM, new ArrayList<>());
     }
 
     private void addConversation(String role, String content) {
         if (conversations == null) {
-            conversations = new HashMap<>();
+            initializeConversations();
         }
 
         final MemoryEntry memoryEntry = createMemoryEntry(role, content);
@@ -87,8 +94,8 @@ public class ConversationHistory {
     }
 
     private void cleanupConversation() {
-        List<MemoryEntry> userMemoryEntries = conversations.get(USER);
-        List<MemoryEntry> assistantMemoryEntries = conversations.get(ASSISTANT);
+        final List<MemoryEntry> userMemoryEntries = conversations.get(USER);
+        final List<MemoryEntry> assistantMemoryEntries = conversations.get(ASSISTANT);
 
         if (userMemoryEntries.size() > inMemoryTurns) {
             while (userMemoryEntries.size() > inMemoryTurns) {

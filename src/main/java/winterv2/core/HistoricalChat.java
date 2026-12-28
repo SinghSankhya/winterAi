@@ -59,7 +59,7 @@ public class HistoricalChat {
         System.out.println(msg);
     }
 
-    public void addSystemMessage(String content) {
+    public void addSystemConversation(String content) {
         conversationHistory.addSystemConversation(content);
         incrementUnwrittenSystemCounter();
     }
@@ -72,24 +72,27 @@ public class HistoricalChat {
         final String path = memoryStore.getFileName();
         final Map<String, List<MemoryEntry>> conversations = conversationHistory.getConversations();
 
-        if (memoryStore.ifFileExists(path)) {
-            memoryStore.createFile(path);
-        }
-
         if (unwrittenSystemCounter > 0) {
             List<MemoryEntry> systemMsgs = conversations.get(SYSTEM);
-            int size = systemMsgs.size() - 1;
-            for (int i = 0; i < unwrittenSystemCounter; i++) {
-                memoryStore.appendToFile(path, mapper.writeValueAsString(systemMsgs.get(size - i)));
+            int size = systemMsgs.size();
+            for (int i = size - unwrittenSystemCounter; i < size; i++) {
+                persistEntryToFile(path, systemMsgs.get(i));
             }
             unwrittenSystemCounter = 0;
         }
 
-        final MemoryEntry assistantMsg = conversations.get(ASSISTANT).getLast();
-        final MemoryEntry userMsg = conversations.get(USER).getLast();
+        persistEntryToFile(path, conversations.get(USER).getLast());
+        persistEntryToFile(path, conversations.get(ASSISTANT).getLast());
 
-        memoryStore.appendToFile(path, mapper.writeValueAsString(userMsg));
-        memoryStore.appendToFile(path, mapper.writeValueAsString(assistantMsg));
+    }
+
+    private void persistEntryToFile(String path, MemoryEntry memoryEntry) throws IOException {
+        memoryStore.appendToFile(path, mapper.writeValueAsString(memoryEntry));
+    }
+
+    public void clearHistory() {
+        conversationHistory.clearConversations();
+        unwrittenSystemCounter = 0;
     }
 
 }
