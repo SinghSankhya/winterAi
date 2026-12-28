@@ -1,6 +1,8 @@
 package winterv2.core;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import lombok.Getter;
 import winterv2.api.*;
 
@@ -27,6 +29,8 @@ public class HistoricalChat {
         conversationHistory = new ConversationHistory();
         conversationHistory.setModel(model);
         mapper = new ObjectMapper();
+        mapper.registerModule(new JavaTimeModule());
+        mapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
         memoryStore = new MemoryStore();
         this.httpClient = httpClient;
     }
